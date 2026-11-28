@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find restaurants in Munakata, Fukuoka, Japan.">
+  <meta name="theme-color" content="#176b55">
+  <title>Munakata Food Guide</title>
+
+  <style>
+    :root {
+      --green: #176b55;
+      --dark: #183d35;
+      --cream: #f7f8f2;
+      --orange: #e89b58;
+      --text: #263c36;
+      --muted: #75827c;
+      --white: #fff;
+      --line: #e4ebe5;
+    }
+
+    * { box-sizing: border-box; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      font-family: Arial, "Noto Sans", "Noto Sans JP", sans-serif;
+      line-height: 1.6;
+    }
+    button, input, select { font: inherit; }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      padding: 16px max(5%, calc((100% - 1150px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      color: var(--green);
+      font-size: 21px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo span { color: var(--orange); }
+    nav { display: flex; align-items: center; gap: 22px; }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    nav a:hover { color: var(--green); }
+    .language-select {
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: var(--green);
+      background: white;
+      cursor: pointer;
+      max-width: 190px;
+    }
+
+    .hero {
+      padding: 82px 20px 88px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, rgba(15,75,59,.97), rgba(35,115,91,.91));
+    }
+    .hero-tag {
+      color: #f7c68d;
+      letter-spacing: 2.5px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 17px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: 1.2;
+      margin: 0 0 18px;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: auto;
+      color: #e1eee8;
+    }
+
+    .search-section {
+      width: min(900px, calc(100% - 32px));
+      margin: -30px auto 52px;
+      position: relative;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.10);
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 11px;
+      color: var(--text);
+    }
+    .primary-button {
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 23px;
+      color: white;
+      background: var(--green);
+      cursor: pointer;
+    }
+    .primary-button:hover, .restaurant-link:hover { background: var(--dark); }
+
+    main {
+      width: min(1150px, calc(100% - 40px));
+      margin: 0 auto;
+      padding-bottom: 70px;
+    }
+    .section-heading { margin-bottom: 24px; }
+    .section-heading small {
+      color: var(--orange);
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .section-heading h2 {
+      color: var(--dark);
+      font-size: clamp(25px, 4vw, 32px);
+      margin: 5px 0;
+    }
+    .section-heading p { color: var(--muted); margin: 0; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .filter-button {
+      border: 1px solid #dce5de;
+      border-radius: 30px;
+      padding: 8px 17px;
+      color: var(--text);
+      background: white;
+      cursor: pointer;
+    }
+    .filter-button.active, .filter-button:hover {
+      color: white;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: 24px;
+    }
+    .restaurant-card {
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .restaurant-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    .restaurant-image {
+      height: 165px;
+      display: grid;
+      place-items: center;
+      background: #e6eee8;
+      font-size: 52px;
+    }
+    .restaurant-content { padding: 20px; }
+    .category-tag {
+      display: inline-block;
+      margin-bottom: 9px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: var(--green);
+      background: #e9f3ed;
+      font-size: 12px;
+    }
+    .restaurant-content h3 { margin: 0 0 7px; font-size: 20px; }
+    .restaurant-description {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .restaurant-details {
+      margin-bottom: 15px;
+      color: #68766f;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .restaurant-details p { margin: 5px 0; }
+    .restaurant-link {
+      display: inline-block;
+      padding: 9px 15px;
+      border-radius: 7px;
+      color: white;
+      background: var(--green);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .empty-message {
+      display: none;
+      padding: 45px 15px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .empty-message h3 { color: var(--dark); }
+
+    .about {
+      margin-top: 65px;
+      padding: 48px 25px;
+      border-radius: 15px;
+      background: #edf3ed;
+      text-align: center;
+    }
+    .about h2 { color: var(--dark); margin: 0 0 12px; }
+    .about p { max-width: 700px; margin: auto; color: #68766f; }
+
+    footer {
+      padding: 28px 15px;
+      color: white;
+      background: var(--dark);
+      text-align: center;
+      font-size: 13px;
+    }
+    footer p { margin: 4px; }
+
+    @media (max-width: 620px) {
+      header { padding: 13px 16px; }
+      .logo { font-size: 17px; }
+      nav { gap: 10px; }
+      nav a { display: none; }
+      .language-select { max-width: 165px; padding: 8px; font-size: 12px; }
+      .hero { padding: 65px 18px 75px; }
+      main { width: calc(100% - 32px); }
+      .search-box button { padding: 10px 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <a class="logo" href="#">Munakata<span>.</span> Food Guide</a>
+    <nav aria-label="Main navigation">
+      <a href="#restaurants" data-i18n="navRestaurants">Restaurants</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <label class="visually-hidden" for="languageSelect">Select language</label>
+      <select id="languageSelect" class="language-select" aria-label="Select language">
+        <option value="ja">やさしい日本語</option>
+        <option value="en" selected>English</option>
+        <option value="ko">한국어</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="zh-CN">简体中文</option>
+        <option value="vi">Tiếng Việt</option>
+      </select>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tag">WELCOME TO MUNAKATA</div>
+    <h1 id="heroTitle">Discover Food in Munakata</h1>
+    <p id="heroSubtitle">Find restaurants that match your needs and enjoy the local food culture of Munakata, Japan.</p>
+  </section>
+
+  <section class="search-section" aria-label="Restaurant search">
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="Search restaurants or food..." autocomplete="off">
+      <button class="primary-button" id="searchButton" type="button">Search</button>
+    </div>
+  </section>
+
+  <main>
+    <section id="restaurants">
+      <div class="section-heading">
+        <small>FIND YOUR FAVORITE</small>
+        <h2 id="restaurantTitle">Restaurants in Munakata</h2>
+        <p id="restaurantDescription">Explore local restaurants and discover your next meal.</p>
+      </div>
+
+      <div class="filters" id="filters" aria-label="Restaurant categories">
+        <button class="filter-button active" type="button" data-category="all">All</button>
+        <button class="filter-button" type="button" data-category="japanese">Japanese</button>
+        <button class="filter-button" type="button" data-category="ramen">Ramen</button>
+        <button class="filter-button" type="button" data-category="cafe">Cafe</button>
+        <button class="filter-button" type="button" data-category="other">Other</button>
+      </div>
+
+      <div class="restaurant-grid" id="restaurantGrid" aria-live="polite"></div>
+
+      <div class="empty-message" id="emptyMessage">
+        <h3 id="emptyTitle">No restaurants found.</h3>
+        <p id="emptyDescription">Try another keyword or category.</p>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2 id="aboutTitle">About This Website</h2>
+      <p id="aboutDescription">This website was created to help international visitors discover restaurants in Munakata City, Fukuoka, Japan.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Munakata Food Guide</p>
+    <p id="footerText">Discover Munakata, Discover Japan.</p>
+  </footer>
+
+  <script>
+    // ------------------------------------------------------------
+    // 1. SITE TRANSLATIONS
+    // All user-interface text is stored here.
+    // ja = Easy Japanese, en = English, ko = Korean,
+    // zh-TW = Traditional Chinese, zh-CN = Simplified Chinese,
+    // vi = Vietnamese.
+    // ------------------------------------------------------------
+
+    const translations = {
+      ja: {
+        navRestaurants: "レストラン",
+        navAbout: "このサイトについて",
+        hero: "宗像の食を発見しよう",
+        subtitle: "宗像市のお店を探して、地元の食文化を楽しみましょう。",
+        restaurantTitle: "宗像市のレストラン",
+        restaurantDescription: "宗像市のお店を探して、お気に入りを見つけましょう。",
+        search: "検索",
+        searchPlaceholder: "店名や料理を検索...",
+        all: "すべて",
+        japanese: "日本料理",
+        ramen: "ラーメン",
+        cafe: "カフェ",
+        other: "その他",
+        map: "地図を見る",
+        empty: "レストランが見つかりませんでした。",
+        emptyDescription: "別の言葉で検索してください。",
+        about: "このサイトについて",
+        aboutDescription: "このサイトは、宗像市に来る外国人の方がレストランを探しやすくするために作りました。",
+        address: "住所",
+        features: "お店の情報",
+        footer: "宗像を知ろう、日本を楽しもう。"
+      },
+      en: {
+        navRestaurants: "Restaurants",
+        navAbout: "About",
+        hero: "Discover Food in Munakata",
+        subtitle: "Find restaurants that match your needs and enjoy the local food culture of Munakata, Japan.",
+        restaurantTitle: "Restaurants in Munakata",
+        restaurantDescription: "Explore local restaurants and discover your next meal.",
+        search: "Search",
+        searchPlaceholder: "Search restaurants or food...",
+        all: "All",
+        japanese: "Japanese",
+        ramen: "Ramen",
+        cafe: "Cafe",
+        other: "Other",
+        map: "View Map",
+        empty: "No restaurants found.",
+        emptyDescription: "Try another keyword or category.",
+        about: "About This Website",
+        aboutDescription: "This website was created to help international visitors discover restaurants in Munakata City, Fukuoka, Japan.",
+        address: "Address",
+        features: "Information",
+        footer: "Discover Munakata, Discover Japan."
+      },
+      ko: {
+        navRestaurants: "음식점",
+        navAbout: "사이트 소개",
+        hero: "무나카타의 맛을 발견하세요",
+        subtitle: "무나카타의 음식점을 찾고 현지 음식 문화를 즐겨보세요.",
+        restaurantTitle: "무나카타의 음식점",
+        restaurantDescription: "현지 음식점을 둘러보고 마음에 드는 곳을 찾아보세요.",
+        search: "검색",
+        searchPlaceholder: "음식점 이름이나 음식 검색...",
+        all: "전체",
+        japanese: "일식",
+        ramen: "라멘",
+        cafe: "카페",
+        other: "기타",
+        map: "지도 보기",
+        empty: "음식점을 찾을 수 없습니다.",
+        emptyDescription: "다른 검색어를 입력해 보세요.",
+        about: "이 사이트 소개",
+        aboutDescription: "이 사이트는 일본 후쿠오카현 무나카타시를 방문하는 외국인들이 음식점을 쉽게 찾을 수 있도록 만들었습니다.",
+        address: "주소",
+        features: "가게 정보",
+        footer: "무나카타를 발견하고 일본을 즐겨보세요."
+      },
+      "zh-TW": {
+        navRestaurants: "餐廳",
+        navAbout: "關於本站",
+        hero: "探索宗像美食",
+        subtitle: "尋找宗像當地餐廳，體驗當地飲食文化。",
+        restaurantTitle: "宗像市的餐廳",
+        restaurantDescription: "探索當地餐廳，尋找您喜歡的美食。",
+        search: "搜尋",
+        searchPlaceholder: "搜尋餐廳名稱或料理...",
+        all: "全部",
+        japanese: "日本料理",
+        ramen: "拉麵",
+        cafe: "咖啡廳",
+        other: "其他",
+        map: "查看地圖",
+        empty: "找不到餐廳。",
+        emptyDescription: "請嘗試其他關鍵字或類別。",
+        about: "關於本網站",
+        aboutDescription: "本網站旨在幫助造訪日本福岡縣宗像市的外國旅客尋找餐廳。",
+        address: "地址",
+        features: "店家資訊",
+        footer: "探索宗像，體驗日本。"
+      },
+      "zh-CN": {
+        navRestaurants: "餐厅",
+        navAbout: "关于本站",
+        hero: "探索宗像美食",
+        subtitle: "寻找宗像当地餐厅，体验当地饮食文化。",
+        restaurantTitle: "宗像市的餐厅",
+        restaurantDescription: "探索当地餐厅，寻找您喜欢的美食。",
+        search: "搜索",
+        searchPlaceholder: "搜索餐厅名称或菜品...",
+        all: "全部",
+        japanese: "日本料理",
+        ramen: "拉面",
+        cafe: "咖啡馆",
+        other: "其他",
+        map: "查看地图",
+        empty: "没有找到餐厅。",
+        emptyDescription: "请尝试其他关键词或类别。",
+        about: "关于本网站",
+        aboutDescription: "本网站旨在帮助访问日本福冈县宗像市的外国游客寻找餐厅。",
+        address: "地址",
+        features: "店铺信息",
+        footer: "探索宗像，体验日本。"
+      },
+      vi: {
+        navRestaurants: "Nhà hàng",
+        navAbout: "Giới thiệu",
+        hero: "Khám phá ẩm thực Munakata",
+        subtitle: "Tìm nhà hàng phù hợp và trải nghiệm văn hóa ẩm thực địa phương tại Munakata, Nhật Bản.",
+        restaurantTitle: "Nhà hàng tại Munakata",
+        restaurantDescription: "Khám phá các nhà hàng địa phương và tìm món ăn yêu thích.",
+        search: "Tìm kiếm",
+        searchPlaceholder: "Tìm tên nhà hàng hoặc món ăn...",
+        all: "Tất cả",
+        japanese: "Món Nhật",
+        ramen: "Ramen",
+        cafe: "Quán cà phê",
+        other: "Khác",
+        map: "Xem bản đồ",
+        empty: "Không tìm thấy nhà hàng.",
+        emptyDescription: "Hãy thử từ khóa hoặc danh mục khác.",
+        about: "Giới thiệu trang web",
+        aboutDescription: "Trang web này được tạo ra để giúp du khách nước ngoài tìm nhà hàng tại thành phố Munakata, tỉnh Fukuoka, Nhật Bản.",
+        address: "Địa chỉ",
+        features: "Thông tin",
+        footer: "Khám phá Munakata, trải nghiệm Nhật Bản."
+      }
+    };
+
+    // ------------------------------------------------------------
+    // 2. RESTAURANT DATA
+    // Add verified restaurants to this array.
+    //
+    // Required structure:
+    // {
+    //   category: "japanese" | "ramen" | "cafe" | "other",
+    //   emoji: "🍱",
+    //   name: { ja: "...", en: "...", ko: "...", "zh-TW": "...", "zh-CN": "...", vi: "..." },
+    //   description: { same six language keys },
+    //   address: { same six language keys },
+    //   features: [
+    //     { ja: "...", en: "...", ko: "...", "zh-TW": "...", "zh-CN": "...", vi: "..." }
+    //   ],
+    //   map: "https://www.google.com/maps/search/?api=1&query=..."
+    // }
+    //
+    // Do not claim a restaurant has an English menu, allergy support,
+    // halal options, etc. unless the restaurant has confirmed it.
+    // ------------------------------------------------------------
+
+    const restaurants = [
+      // Add real, checked restaurant records here.
+      // No fictional restaurant records are included in this starter version.
+    ];
+
+    // ------------------------------------------------------------
+    // 3. APP STATE
+    // ------------------------------------------------------------
+
+    let currentLanguage = "en";
+    let currentCategory = "all";
+
+    const languageSelect = document.getElementById("languageSelect");
+    const searchInput = document.getElementById("searchInput");
+    const restaurantGrid = document.getElementById("restaurantGrid");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    function localized(value, language) {
+      if (typeof value === "string") return value;
+      if (!value || typeof value !== "object") return "";
+      return value[language] || value.ja || value.en || "";
+    }
+
+    function normalizeText(value) {
+      return String(value || "").toLocaleLowerCase();
+    }
+
+    // ------------------------------------------------------------
+    // 4. LANGUAGE SWITCHING
+    // ------------------------------------------------------------
+
+    function changeLanguage(language) {
+      if (!translations[language]) return;
+
+      currentLanguage = language;
+      const t = translations[language];
+
+      document.documentElement.lang = language;
+
+      document.getElementById("heroTitle").textContent = t.hero;
+      document.getElementById("heroSubtitle").textContent = t.subtitle;
+      document.getElementById("restaurantTitle").textContent = t.restaurantTitle;
+      document.getElementById("restaurantDescription").textContent = t.restaurantDescription;
+      document.getElementById("searchButton").textContent = t.search;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("emptyTitle").textContent = t.empty;
+      document.getElementById("emptyDescription").textContent = t.emptyDescription;
+      document.getElementById("aboutTitle").textContent = t.about;
+      document.getElementById("aboutDescription").textContent = t.aboutDescription;
+      document.getElementById("footerText").textContent = t.footer;
+
+      document.querySelectorAll("[data-i18n]").forEach(element => {
+        const key = element.dataset.i18n;
+        if (t[key]) element.textContent = t[key];
+      });
+
+      document.querySelectorAll(".filter-button").forEach(button => {
+        const keyByCategory = {
+          all: "all",
+          japanese: "japanese",
+          ramen: "ramen",
+          cafe: "cafe",
+          other: "other"
+        };
+        button.textContent = t[keyByCategory[button.dataset.category]];
+      });
+
+      renderRestaurants();
+    }
+
+    languageSelect.addEventListener("change", event => {
+      changeLanguage(event.target.value);
+    });
+
+    // ------------------------------------------------------------
+    // 5. RESTAURANT DISPLAY
+    // ------------------------------------------------------------
+
+    function createTextElement(tagName, className, text) {
+      const element = document.createElement(tagName);
+      if (className) element.className = className;
+      element.textContent = text;
+      return element;
+    }
+
+    function getSearchableText(restaurant) {
+      const values = [
+        restaurant.name,
+        restaurant.description,
+        restaurant.address,
+        restaurant.features || []
+      ];
+
+      return normalizeText(JSON.stringify(values));
+    }
+
+    function renderRestaurants() {
+      const keyword = normalizeText(searchInput.value.trim());
+
+      const filteredRestaurants = restaurants.filter(restaurant => {
+        const categoryMatches =
+          currentCategory === "all" ||
+          restaurant.category === currentCategory;
+
+        const keywordMatches =
+          getSearchableText(restaurant).includes(keyword);
+
+        return categoryMatches && keywordMatches;
+      });
+
+      restaurantGrid.replaceChildren();
+
+      filteredRestaurants.forEach(restaurant => {
+        const card = document.createElement("article");
+        card.className = "restaurant-card";
+
+        const image = createTextElement(
+          "div",
+          "restaurant-image",
+          restaurant.emoji || "🍽️"
+        );
+        image.setAttribute("aria-hidden", "true");
+
+        const content = document.createElement("div");
+        content.className = "restaurant-content";
+
+        const categoryKey = {
+          japanese: "japanese",
+          ramen: "ramen",
+          cafe: "cafe",
+          other: "other"
+        }[restaurant.category] || "other";
+
+        const category = createTextElement(
+          "span",
+          "category-tag",
+          translations[currentLanguage][categoryKey]
+        );
+
+        const name = createTextElement(
+          "h3",
+          "",
+          localized(restaurant.name, currentLanguage)
+        );
+
+        const description = createTextElement(
+          "p",
+          "restaurant-description",
+          localized(restaurant.description, currentLanguage)
+        );
+
+        const details = document.createElement("div");
+        details.className = "restaurant-details";
+
+        const addressText = localized(restaurant.address, currentLanguage);
+        if (addressText) {
+          details.appendChild(createTextElement(
+            "p",
+            "",
+            "📍 " + translations[currentLanguage].address + ": " + addressText
+          ));
+        }
+
+        (restaurant.features || []).forEach(feature => {
+          const featureText = localized(feature, currentLanguage);
+          if (featureText) {
+            details.appendChild(createTextElement("p", "", "✓ " + featureText));
+          }
+        });
+
+        content.append(category, name, description, details);
+
+        if (restaurant.map) {
+          try {
+            const mapUrl = new URL(restaurant.map);
+            if (mapUrl.protocol === "https:" &&
+                (mapUrl.hostname === "www.google.com" ||
+                 mapUrl.hostname === "maps.google.com" ||
+                 mapUrl.hostname === "goo.gl")) {
+              const mapLink = document.createElement("a");
+              mapLink.className = "restaurant-link";
+              mapLink.href = mapUrl.href;
+              mapLink.target = "_blank";
+              mapLink.rel = "noopener noreferrer";
+              mapLink.textContent = translations[currentLanguage].map + " →";
+              content.appendChild(mapLink);
+            }
+          } catch (error) {
+            // Invalid map URLs are not displayed.
+          }
+        }
+
+        card.append(image, content);
+        restaurantGrid.appendChild(card);
+      });
+
+      emptyMessage.style.display =
+        filteredRestaurants.length === 0 ? "block" : "none";
+    }
+
+    // ------------------------------------------------------------
+    // 6. SEARCH AND CATEGORY FILTERS
+    // ------------------------------------------------------------
+
+    document.getElementById("searchButton").addEventListener("click", renderRestaurants);
+
+    searchInput.addEventListener("input", renderRestaurants);
+
+    document.querySelectorAll(".filter-button").forEach(button => {
+      button.addEventListener("click", () => {
+        currentCategory = button.dataset.category;
+
+        document.querySelectorAll(".filter-button").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        renderRestaurants();
+      });
+    });
+
+    // ------------------------------------------------------------
+    // 7. INITIAL DISPLAY
+    // ------------------------------------------------------------
+
+    changeLanguage(currentLanguage);
+  </script>
+</body>
+</html>
