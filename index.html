@@ -31,6 +31,122 @@
     }
     button, input, select { font: inherit; }
 
+        #welcome-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(10, 15, 25, 0.96);
+    backdrop-filter: blur(15px);
+
+    padding: 20px;
+    }
+
+    .welcome-content {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 50px 35px;
+    text-align: center;
+
+    background: #1b2433;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+
+    color: white;
+
+    animation: welcomeFade 0.8s ease;
+    }
+
+    .welcome-label {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #a5c9bd;
+    margin-bottom: 25px;
+    }
+
+    .welcome-content h1 {
+    font-size: clamp(30px, 7vw, 43px);
+    margin: 0;
+    letter-spacing: -1px;
+    }
+
+    .welcome-content h2 {
+    font-size: 16px;
+    font-weight: 400;
+    color: #a5c9bd;
+    margin-top: 15px;
+    }
+
+    .welcome-content p {
+    font-size: 14px;
+    line-height: 1.9;
+    color: #c5ccd6;
+    margin: 30px 0;
+    }
+
+    #enter-site {
+    width: 100%;
+    padding: 17px;
+
+    border: none;
+    border-radius: 50px;
+
+    background: white;
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.3s;
+    }
+
+    #enter-site:hover {
+    background: #a5c9bd;
+    transform: translateY(-3px);
+    }
+
+    #enter-site span {
+    margin-left: 8px;
+    }
+
+    .welcome-content small {
+    display: block;
+    margin-top: 25px;
+    color: #8993a2;
+    font-size: 11px;
+    letter-spacing: 1px;
+    }
+
+    @keyframes welcomeFade {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    }
+
+    #welcome-modal.closing {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+    .welcome-content {
+        padding: 40px 25px;
+    }
+    }
+
     header {
       background: var(--white);
       border-bottom: 1px solid var(--line);
@@ -240,6 +356,21 @@
     }
     footer p { margin: 4px; }
 
+    .footter-powered { 
+        display: frex;
+        align-items: conter;
+        justify-content: conter;
+        gap: 10px;
+        color: white;
+        font-size: 13px;
+    }
+
+    .munachulogo { 
+        height: 25px;
+        width: auto;
+        object-fit: contain;
+    }
+
     @media (max-width: 620px) {
       header { padding: 13px 16px; }
       .logo { font-size: 17px; }
@@ -254,6 +385,30 @@
 </head>
 
 <body>
+    <div id="welcome-modal">
+  <div class="welcome-content">
+
+    <span class="welcome-label">WELCOME</span>
+
+    <h1>がんばって開発中</h1>
+
+    <h2>見れたら褒めてね。♡</h2>
+
+    <p>
+      Discover local restaurants and explore
+      the food culture of Munakata, Japan.
+    </p>
+
+    <button id="enter-site" type="button">
+      Go on a food hunt
+      <span>→</span>
+    </button>
+
+    <small>Out to Find the Best.</small>
+
+  </div>
+</div>
+
   <header>
     <a class="logo" href="#">Munakata<span>.</span> Food Guide</a>
     <nav aria-label="Main navigation">
@@ -261,7 +416,7 @@
       <a href="#about" data-i18n="navAbout">About</a>
       <label class="visually-hidden" for="languageSelect">Select language</label>
       <select id="languageSelect" class="language-select" aria-label="Select language">
-        <option value="ja">やさしい日本語</option>
+        <option value="ja">日本語</option>
         <option value="en" selected>English</option>
         <option value="ko">한국어</option>
         <option value="zh-TW">繁體中文</option>
@@ -315,9 +470,14 @@
   </main>
 
   <footer>
+    <div class ="footer-Powered">
+        <span>powered by</span>
+    </div>
+    <img class="munachulogo" src="images/main/munachulogowhite.png" alt="宗中ロゴ">
     <p>© 2026 Munakata Food Guide</p>
     <p id="footerText">Discover Munakata, Discover Japan.</p>
-  </footer>
+
+</footer>
 
   <script>
     // ------------------------------------------------------------
@@ -327,6 +487,17 @@
     // zh-TW = Traditional Chinese, zh-CN = Simplified Chinese,
     // vi = Vietnamese.
     // ------------------------------------------------------------
+
+    const modal = document.getElementById("welcome-modal");
+    const enterButton = document.getElementById("enter-site");
+
+    enterButton.addEventListener("click", () => {
+        modal.classList.add("closing");
+
+        setTimeout(() => {
+        modal.style.display = "none";
+        }, 500);
+    });
 
     const translations = {
       ja: {
