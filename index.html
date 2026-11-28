@@ -285,18 +285,21 @@
       border: 1px solid var(--line);
       border-radius: 15px;
       transition: transform .2s, box-shadow .2s;
+      overflow: hidden;
     }
     .restaurant-card:hover {
       transform: translateY(-4px);
       box-shadow: 0 10px 25px rgba(0,0,0,.08);
     }
     .restaurant-image {
-      height: 165px;
-      display: grid;
-      place-items: center;
-      background: #e6eee8;
-      font-size: 52px;
+      display: block;
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 12px 12px 0 0;
     }
+
     .restaurant-content { padding: 20px; }
     .category-tag {
       display: inline-block;
@@ -380,6 +383,13 @@
       .hero { padding: 65px 18px 75px; }
       main { width: calc(100% - 32px); }
       .search-box button { padding: 10px 15px; }
+
+      .restaurant-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+}
     }
   </style>
 </head>
@@ -666,10 +676,10 @@
       // No fictional restaurant records are included in this starter version.
       {
     category: "other",
-    emoji: "🍱",
+    image: "images/main/munakoshokudou.png",
 
     name: {
-      ja: "宗像高校食堂",
+      ja: "宗中・宗高校食堂",
       en: "宗像高校食堂",
       ko: "宗像高校食堂",
       "zh-TW": "宗像高校食堂",
@@ -810,12 +820,10 @@
         const card = document.createElement("article");
         card.className = "restaurant-card";
 
-        const image = createTextElement(
-          "div",
-          "restaurant-image",
-          restaurant.emoji || "🍽️"
-        );
-        image.setAttribute("aria-hidden", "true");
+        const image = document.createElement("img");
+      image.className = "restaurant-image";
+      image.src = restaurant.image || "";
+      image.alt = localized(restaurant.name, currentLanguage);
 
         const content = document.createElement("div");
         content.className = "restaurant-content";
@@ -913,7 +921,6 @@
         renderRestaurants();
       });
     });
-
     // ------------------------------------------------------------
     // 7. INITIAL DISPLAY
     // ------------------------------------------------------------
